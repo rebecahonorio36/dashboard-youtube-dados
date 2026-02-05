@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Analytics Pro - Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #0f1628 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #ff3366 0%, #00d9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b92b0;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .layout {
+            display: flex;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #151b2d;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #1f2740;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .form-section {
+            background: #151b2d;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #1f2740;
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: #00d9ff;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-section h3 {
+            color: #ff3366;
+            margin-bottom: 15px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #8b92b0;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            background: #0a0e1a;
+            border: 2px solid #1f2740;
+            border-radius: 5px;
+            color: #ffffff;
+            padding: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff3366;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff3366 0%, #ff6699 100%);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 51, 102, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #00d9ff 0%, #00a8cc 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: #151b2d;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #1f2740;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: #ff3366;
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.3);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00d9ff;
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            color: #8b92b0;
+            font-size: 0.9rem;
+        }
+
+        .status-excelente {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #00ff88;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .status-bom {
+            background: rgba(255, 170, 0, 0.15);
+            color: #ffaa00;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #ffaa00;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .status-ruim {
+            background: rgba(255, 68, 68, 0.15);
+            color: #ff4444;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #ff4444;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .insight-box {
+            background: #151b2d;
+            border-left: 4px solid #00d9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .insight-box h3 {
+            color: #00d9ff;
+            margin-bottom: 15px;
+        }
+
+        .insight-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .insight-box li {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .insight-box li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #ff3366;
+        }
+
+        .priority-box {
+            background: linear-gradient(135deg, #151b2d 0%, #1a1a2e 100%);
+            border: 2px solid #ff3366;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .priority-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .video-item {
+            background: #0a0e1a;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .video-item button {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            background: #151b2d;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #1f2740;
+            margin: 20px 0;
+        }
+
+        .section-title {
+            color: #00d9ff;
+            font-size: 1.8rem;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1f2740;
+        }
+
+        .info-message {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #00d9ff;
+        }
+
+        #analysis-section {
+            display: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 YouTube Analytics Pro</h1>
+        <p class="subtitle">Dashboard de Análise Estratégica de Vídeos</p>
+
+        <div class="info-message">
+            ℹ️ <strong>Nota:</strong> Os vídeos são salvos apenas durante esta sessão no navegador. Para salvar permanentemente, exporte os dados antes de fechar.
+        </div>
+
+        <div class="layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h2 style="color: #ff3366; margin-bottom: 20px;">🎬 Vídeos Salvos</h2>
+                <div style="background: #0a0e1a; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 0.9rem; color: #8b92b0;">Total de Vídeos</div>
+                    <div id="video-count" style="font-size: 2rem; color: #00d9ff; font-weight: 700;">0</div>
+                </div>
+                <div id="video-list"></div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Form Section -->
+                <div class="form-section">
+                    <h2>📝 Dados do Vídeo</h2>
+
+                    <!-- Informações Básicas -->
+                    <h3>Informações Básicas</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="videoTitle">Título do Vídeo</label>
+                            <input type="text" id="videoTitle" placeholder="Ex: Como criar thumbnails que convertem">
+                        </div>
+                        <div class="form-group">
+                            <label for="videoDate">Data de Publicação</label>
+                            <input type="date" id="videoDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="duracaoVideo">Duração Total do Vídeo (minutos)</label>
+                            <input type="number" id="duracaoVideo" step="0.1" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Métricas de Alcance -->
+                    <h3>📊 Métricas de Alcance</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="impressao">Impressão</label>
+                            <input type="number" id="impressao" step="100" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="taxaCliques">Taxa de cliques de impressão (%)</label>
+                            <input type="number" id="taxaCliques" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="visualizacao">Visualização</label>
+                            <input type="number" id="visualizacao" step="10" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Origens de Tráfego -->
+                    <h3>🌐 Origens de Tráfego</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="recursosNavegacao">Recursos de navegação (%)</label>
+                            <input type="number" id="recursosNavegacao" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="videosSugeridos">Vídeos sugeridos (%)</label>
+                            <input type="number" id="videosSugeridos" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="outrosRecursosYoutube">Outros recursos do YouTube (%)</label>
+                            <input type="number" id="outrosRecursosYoutube" step="0.1" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="outrosVideosSugerem">Outros vídeos que sugerem este vídeo (%)</label>
+                            <input type="number" id="outrosVideosSugerem" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="playlistsSugerem">Porcentagem das playlists que sugerem este vídeo (%)</label>
+                            <input type="number" id="playlistsSugerem" step="0.1" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Cliques por Playlist -->
+                    <h3>Cliques por Playlist</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cliquesPythonDados">Cliques - Python para Dados</label>
+                            <input type="number" id="cliquesPythonDados" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="cliquesCarreira">Cliques - Carreira e Mercado de Dados</label>
+                            <input type="number" id="cliquesCarreira" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="cliquesFundamentos">Cliques - Fundamentos de Estatística</label>
+                            <input type="number" id="cliquesFundamentos" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Métricas de Direcionamento -->
+                    <h3>🔗 Métricas de Direcionamento</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pesquisaYoutube">Pesquisa do YouTube (%)</label>
+                            <input type="number" id="pesquisaYoutube" step="0.1" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="termosPesquisa">Termos de pesquisa do YouTube (separe por vírgula)</label>
+                        <textarea id="termosPesquisa" placeholder="Ex: python analise de dados, pandas python, analista de dados"></textarea>
+                    </div>
+
+                    <!-- Métricas de Engajamento -->
+                    <h3>⏱️ Métricas de Engajamento</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="duracaoMedia">Duração média da visualização (minutos)</label>
+                            <input type="number" id="duracaoMedia" step="0.01" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="porcentagem30s">Porcentagem dos 30 primeiros segundos (%)</label>
+                            <input type="number" id="porcentagem30s" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="porcentagemUltima">Porcentagem da última minutagem registrada (%)</label>
+                            <input type="number" id="porcentagemUltima" step="0.1" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gostei">Gostei</label>
+                            <input type="number" id="gostei" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="naoGostei">Não gostei</label>
+                            <input type="number" id="naoGostei" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="comentarios">Comentários (quantidade)</label>
+                            <input type="number" id="comentarios" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Análise de Comentários -->
+                    <h3>💬 Análise de Comentários</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sugestaoVideos">Sugestão de vídeos?</label>
+                            <select id="sugestaoVideos">
+                                <option value="">Selecione...</option>
+                                <option value="sim">Sim</option>
+                                <option value="nao">Não</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="comentariosNegativos">Quantos comentários negativos</label>
+                            <input type="number" id="comentariosNegativos" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="comentariosPositivos">Quantos comentários positivos</label>
+                            <input type="number" id="comentariosPositivos" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="observacoesComentarios">Observações dos comentários</label>
+                        <textarea id="observacoesComentarios" placeholder="Ex: Muitos pedindo mais conteúdo sobre pandas, elogios à didática"></textarea>
+                    </div>
+
+                    <!-- Métricas de Público -->
+                    <h3>📈 Métricas de Público</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="visualizacoesInscritos">Visualizações de Inscritos</label>
+                            <input type="number" id="visualizacoesInscritos" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="visualizacoesNaoInscritos">Visualizações de Não Inscritos</label>
+                            <input type="number" id="visualizacoesNaoInscritos" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="novosInscritos">Novos inscritos</label>
+                            <input type="number" id="novosInscritos" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="novosEspectadores">Novos espectadores (%)</label>
+                            <input type="number" id="novosEspectadores" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="espectadoresCasuais">Espectadores casuais últimos 5 meses (%)</label>
+                            <input type="number" id="espectadoresCasuais" step="0.1" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="btn-row">
+                        <button class="btn" onclick="saveVideo()">💾 Salvar Vídeo</button>
+                        <button class="btn btn-secondary" onclick="analyzeVideo()">🔍 Analisar</button>
+                        <button class="btn btn-danger" onclick="clearForm()">🗑️ Limpar Formulário</button>
+                    </div>
+                </div>
+
+                <!-- Analysis Section -->
+                <div id="analysis-section">
+                    <hr style="border: 1px solid #1f2740; margin: 40px 0;">
+                    
+                    <h2 class="section-title">📊 Análise Completa</h2>
+
+                    <!-- Descoberta -->
+                    <div class="form-section">
+                        <h2>1️⃣ O vídeo está sendo DESCOBERTO? (Alcance)</h2>
+                        <div class="form-row" id="descoberta-metrics"></div>
+                        <div class="chart-container" id="traffic-chart"></div>
+                        <div class="insight-box" id="descoberta-insights"></div>
+                    </div>
+
+                    <!-- Retenção -->
+                    <div class="form-section">
+                        <h2>2️⃣ O vídeo está sendo ASSISTIDO? (Retenção)</h2>
+                        <div class="form-row" id="retencao-metrics"></div>
+                        <div class="chart-container" id="retention-chart"></div>
+                        <div class="insight-box" id="retencao-insights"></div>
+                    </div>
+
+                    <!-- Engajamento -->
+                    <div class="form-section">
+                        <h2>3️⃣ O vídeo está sendo APROVADO? (Engajamento)</h2>
+                        <div class="form-row" id="engajamento-metrics"></div>
+                        <div class="chart-container" id="engagement-chart"></div>
+                        <div class="insight-box" id="engajamento-insights"></div>
+                    </div>
+
+                    <!-- Conversão -->
+                    <div class="form-section">
+                        <h2>4️⃣ O vídeo está CONVERTENDO? (Resultados)</h2>
+                        <div class="form-row" id="conversao-metrics"></div>
+                        <div class="chart-container" id="subscriber-chart"></div>
+                        <div class="insight-box" id="conversao-insights"></div>
+                    </div>
+
+                    <!-- Resumo Executivo -->
+                    <div class="priority-box">
+                        <h2 style="color: #ff3366; text-align: center; margin-bottom: 20px;">📋 Resumo Executivo & Prioridades</h2>
+                        <div class="priority-columns">
+                            <div>
+                                <h3 style="color: #00d9ff;">🎯 Ações Prioritárias</h3>
+                                <ul id="priority-actions" style="list-style: none; padding: 0;"></ul>
+                            </div>
+                            <div>
+                                <h3 style="color: #00ff88;">✅ Pontos Fortes</h3>
+                                <ul id="strong-points" style="list-style: none; padding: 0;"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gerenciamento de vídeos (armazenamento local)
+        let videos = JSON.parse(localStorage.getItem('videos') || '[]');
+        let currentVideo = null;
+        let editMode = false;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set data atual
+            document.getElementById('videoDate').valueAsDate = new Date();
+            updateVideoList();
+        });
+
+        // Funções de status
+        function getCTRStatus(value) {
+            if (value >= 5) return { text: "🔥 EXCELENTE (≥5%)", class: "excelente" };
+            if (value >= 2.5) return { text: "👍 BOM (2.5-5%)", class: "bom" };
+            return { text: "❌ RUIM (<2.5%)", class: "ruim" };
+        }
+
+        function getRetencao30sStatus(value) {
+            if (value >= 70) return { text: "🔥 EXCELENTE (≥70%)", class: "excelente" };
+            if (value >= 60) return { text: "👍 BOM (60-70%)", class: "bom" };
+            return { text: "❌ RUIM (<60%)", class: "ruim" };
+        }
+
+        function getRetencaoFinalStatus(value) {
+            if (value >= 35) return { text: "🔥 EXCELENTE (>35%)", class: "excelente" };
+            if (value >= 20) return { text: "👍 BOM (20-35%)", class: "bom" };
+            return { text: "❌ RUIM (<20%)", class: "ruim" };
+        }
+
+        function getRetencaoMediaStatus(value) {
+            if (value >= 40) return { text: "✅ EXCELENTE (≥40%)", class: "excelente" };
+            if (value >= 25) return { text: "⚠️ OK (25-40%)", class: "bom" };
+            return { text: "❌ RUIM (<25%)", class: "ruim" };
+        }
+
+        function getLikeRatioStatus(value) {
+            if (value >= 4) return { text: "🔥 EXCELENTE (≥4%)", class: "excelente" };
+            if (value >= 1) return { text: "👍 BOM (1-4%)", class: "bom" };
+            return { text: "❌ RUIM (<1%)", class: "ruim" };
+        }
+
+        function getCommentRatioStatus(value) {
+            if (value >= 0.1) return { text: "🔥 EXCELENTE (>0.1%)", class: "excelente" };
+            if (value >= 0.02) return { text: "👍 BOM (0.02-0.1%)", class: "bom" };
+            return { text: "❌ RUIM (<0.02%)", class: "ruim" };
+        }
+
+        function getSubsConversionStatus(value) {
+            if (value >= 1.5) return { text: "🔥 EXCELENTE (≥1.5%)", class: "excelente" };
+            if (value >= 0.5) return { text: "👍 BOM (0.5-1.5%)", class: "bom" };
+            return { text: "❌ RUIM (<0.5%)", class: "ruim" };
+        }
+
+        // Coletar dados do formulário
+        function getFormData() {
+            return {
+                id: editMode && currentVideo ? currentVideo.id : Date.now(),
+                title: document.getElementById('videoTitle').value,
+                date: document.getElementById('videoDate').value,
+                duracaoVideo: parseFloat(document.getElementById('duracaoVideo').value) || 0,
+                impressao: parseInt(document.getElementById('impressao').value) || 0,
+                taxaCliques: parseFloat(document.getElementById('taxaCliques').value) || 0,
+                visualizacao: parseInt(document.getElementById('visualizacao').value) || 0,
+                recursosNavegacao: parseFloat(document.getElementById('recursosNavegacao').value) || 0,
+                videosSugeridos: parseFloat(document.getElementById('videosSugeridos').value) || 0,
+                outrosRecursosYoutube: parseFloat(document.getElementById('outrosRecursosYoutube').value) || 0,
+                outrosVideosSugerem: parseFloat(document.getElementById('outrosVideosSugerem').value) || 0,
+                playlistsSugerem: parseFloat(document.getElementById('playlistsSugerem').value) || 0,
+                cliquesPythonDados: parseInt(document.getElementById('cliquesPythonDados').value) || 0,
+                cliquesCarreira: parseInt(document.getElementById('cliquesCarreira').value) || 0,
+                cliquesFundamentos: parseInt(document.getElementById('cliquesFundamentos').value) || 0,
+                pesquisaYoutube: parseFloat(document.getElementById('pesquisaYoutube').value) || 0,
+                termosPesquisa: document.getElementById('termosPesquisa').value,
+                duracaoMedia: parseFloat(document.getElementById('duracaoMedia').value) || 0,
+                porcentagem30s: parseFloat(document.getElementById('porcentagem30s').value) || 0,
+                porcentagemUltima: parseFloat(document.getElementById('porcentagemUltima').value) || 0,
+                gostei: parseInt(document.getElementById('gostei').value) || 0,
+                naoGostei: parseInt(document.getElementById('naoGostei').value) || 0,
+                comentarios: parseInt(document.getElementById('comentarios').value) || 0,
+                sugestaoVideos: document.getElementById('sugestaoVideos').value,
+                comentariosNegativos: parseInt(document.getElementById('comentariosNegativos').value) || 0,
+                comentariosPositivos: parseInt(document.getElementById('comentariosPositivos').value) || 0,
+                observacoesComentarios: document.getElementById('observacoesComentarios').value,
+                visualizacoesInscritos: parseInt(document.getElementById('visualizacoesInscritos').value) || 0,
+                visualizacoesNaoInscritos: parseInt(document.getElementById('visualizacoesNaoInscritos').value) || 0,
+                novosInscritos: parseInt(document.getElementById('novosInscritos').value) || 0,
+                novosEspectadores: parseFloat(document.getElementById('novosEspectadores').value) || 0,
+                espectadoresCasuais: parseFloat(document.getElementById('espectadoresCasuais').value) || 0
+            };
+        }
+
+        // Preencher formulário com dados
+        function fillForm(data) {
+            document.getElementById('videoTitle').value = data.title || '';
+            document.getElementById('videoDate').value = data.date || '';
+            document.getElementById('duracaoVideo').value = data.duracaoVideo || 0;
+            document.getElementById('impressao').value = data.impressao || 0;
+            document.getElementById('taxaCliques').value = data.taxaCliques || 0;
+            document.getElementById('visualizacao').value = data.visualizacao || 0;
+            document.getElementById('recursosNavegacao').value = data.recursosNavegacao || 0;
+            document.getElementById('videosSugeridos').value = data.videosSugeridos || 0;
+            document.getElementById('outrosRecursosYoutube').value = data.outrosRecursosYoutube || 0;
+            document.getElementById('outrosVideosSugerem').value = data.outrosVideosSugerem || 0;
+            document.getElementById('playlistsSugerem').value = data.playlistsSugerem || 0;
+            document.getElementById('cliquesPythonDados').value = data.cliquesPythonDados || 0;
+            document.getElementById('cliquesCarreira').value = data.cliquesCarreira || 0;
+            document.getElementById('cliquesFundamentos').value = data.cliquesFundamentos || 0;
+            document.getElementById('pesquisaYoutube').value = data.pesquisaYoutube || 0;
+            document.getElementById('termosPesquisa').value = data.termosPesquisa || '';
+            document.getElementById('duracaoMedia').value = data.duracaoMedia || 0;
+            document.getElementById('porcentagem30s').value = data.porcentagem30s || 0;
+            document.getElementById('porcentagemUltima').value = data.porcentagemUltima || 0;
+            document.getElementById('gostei').value = data.gostei || 0;
+            document.getElementById('naoGostei').value = data.naoGostei || 0;
+            document.getElementById('comentarios').value = data.comentarios || 0;
+            document.getElementById('sugestaoVideos').value = data.sugestaoVideos || '';
+            document.getElementById('comentariosNegativos').value = data.comentariosNegativos || 0;
+            document.getElementById('comentariosPositivos').value = data.comentariosPositivos || 0;
+            document.getElementById('observacoesComentarios').value = data.observacoesComentarios || '';
+            document.getElementById('visualizacoesInscritos').value = data.visualizacoesInscritos || 0;
+            document.getElementById('visualizacoesNaoInscritos').value = data.visualizacoesNaoInscritos || 0;
+            document.getElementById('novosInscritos').value = data.novosInscritos || 0;
+            document.getElementById('novosEspectadores').value = data.novosEspectadores || 0;
+            document.getElementById('espectadoresCasuais').value = data.espectadoresCasuais || 0;
+        }
+
+        // Salvar vídeo
+        function saveVideo() {
+            const data = getFormData();
+            
+            if (!data.title) {
+                alert('Por favor, adicione um título para o vídeo!');
+                return;
+            }
+
+            if (editMode && currentVideo) {
+                const index = videos.findIndex(v => v.id === currentVideo.id);
+                if (index !== -1) {
+                    videos[index] = data;
+                    alert('✅ Vídeo atualizado com sucesso!');
+                }
+            } else {
+                videos.push(data);
+                alert('✅ Vídeo salvo com sucesso!');
+            }
+
+            localStorage.setItem('videos', JSON.stringify(videos));
+            currentVideo = data;
+            editMode = false;
+            updateVideoList();
+        }
+
+        // Limpar formulário
+        function clearForm() {
+            document.querySelectorAll('input[type="number"]').forEach(input => input.value = 0);
+            document.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+            document.querySelectorAll('textarea').forEach(textarea => textarea.value = '');
+            document.getElementById('sugestaoVideos').value = '';
+            document.getElementById('videoDate').valueAsDate = new Date();
+            document.getElementById('analysis-section').style.display = 'none';
+            currentVideo = null;
+            editMode = false;
+        }
+
+        // Carregar vídeo
+        function loadVideo(id) {
+            const video = videos.find(v => v.id === id);
+            if (video) {
+                currentVideo = video;
+                editMode = false;
+                fillForm(video);
+                analyzeVideo();
+            }
+        }
+
+        // Editar vídeo
+        function editVideo(id) {
+            const video = videos.find(v => v.id === id);
+            if (video) {
+                currentVideo = video;
+                editMode = true;
+                fillForm(video);
+                document.getElementById('analysis-section').style.display = 'none';
+            }
+        }
+
+        // Deletar vídeo
+        function deleteVideo(id) {
+            if (confirm('Tem certeza que deseja excluir este vídeo?')) {
+                videos = videos.filter(v => v.id !== id);
+                localStorage.setItem('videos', JSON.stringify(videos));
+                if (currentVideo && currentVideo.id === id) {
+                    clearForm();
+                }
+                updateVideoList();
+                alert('Vídeo excluído!');
+            }
+        }
+
+        // Atualizar lista de vídeos
+        function updateVideoList() {
+            const listElement = document.getElementById('video-list');
+            const countElement = document.getElementById('video-count');
+            
+            countElement.textContent = videos.length;
+
+            if (videos.length === 0) {
+                listElement.innerHTML = '<p style="color: #8b92b0; text-align: center; padding: 20px;">Nenhum vídeo salvo ainda</p>';
+                return;
+            }
+
+            listElement.innerHTML = videos.map(video => `
+                <div class="video-item">
+                    <button class="btn" style="flex: 1; text-align: left;" onclick="loadVideo(${video.id})">
+                        📹 ${video.title.substring(0, 20)}...
+                    </button>
+                    <button class="btn btn-secondary" onclick="editVideo(${video.id})">✎</button>
+                    <button class="btn btn-danger" onclick="deleteVideo(${video.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        // Analisar vídeo
+        function analyzeVideo() {
+            const data = getFormData();
+            
+            // Cálculos
+            const retencaoMedia = data.duracaoVideo > 0 ? (data.duracaoMedia / data.duracaoVideo * 100) : 0;
+            const likeToViewRatio = data.visualizacao > 0 ? (data.gostei / data.visualizacao * 100) : 0;
+            const commentToViewRatio = data.visualizacao > 0 ? (data.comentarios / data.visualizacao * 100) : 0;
+            const subsConversionRate = data.visualizacao > 0 ? (data.novosInscritos / data.visualizacao * 100) : 0;
+            const sentimentoComentarios = data.comentarios > 0 ? (data.comentariosPositivos / data.comentarios * 100) : 0;
+            
+            const totalVis = data.visualizacoesInscritos + data.visualizacoesNaoInscritos;
+            const percInscritos = totalVis > 0 ? (data.visualizacoesInscritos / totalVis * 100) : 0;
+            const percNaoInscritos = totalVis > 0 ? (data.visualizacoesNaoInscritos / totalVis * 100) : 0;
+
+            // Status
+            const ctrStatus = getCTRStatus(data.taxaCliques);
+            const retencao30sStatus = getRetencao30sStatus(data.porcentagem30s);
+            const retencaoFinalStatus = getRetencaoFinalStatus(data.porcentagemUltima);
+            const retencaoMediaStatus = getRetencaoMediaStatus(retencaoMedia);
+            const likeStatus = getLikeRatioStatus(likeToViewRatio);
+            const commentStatus = getCommentRatioStatus(commentToViewRatio);
+            const subsStatus = getSubsConversionStatus(subsConversionRate);
+
+            // Mostrar seção de análise
+            document.getElementById('analysis-section').style.display = 'block';
+
+            // 1. DESCOBERTA
+            renderDiscoverySection(data, ctrStatus);
+
+            // 2. RETENÇÃO
+            renderRetentionSection(data, retencaoMedia, retencao30sStatus, retencaoFinalStatus, retencaoMediaStatus);
+
+            // 3. ENGAJAMENTO
+            renderEngagementSection(data, likeToViewRatio, commentToViewRatio, sentimentoComentarios, likeStatus, commentStatus);
+
+            // 4. CONVERSÃO
+            renderConversionSection(data, subsConversionRate, totalVis, percInscritos, percNaoInscritos, subsStatus);
+
+            // RESUMO EXECUTIVO
+            renderExecutiveSummary(data, retencaoMedia, likeToViewRatio, subsConversionRate);
+
+            // Scroll suave para análise
+            document.getElementById('analysis-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderDiscoverySection(data, ctrStatus) {
+            document.getElementById('descoberta-metrics').innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Taxa de Cliques (CTR)</div>
+                    <div class="metric-value">${data.taxaCliques.toFixed(2)}%</div>
+                    <div class="status-${ctrStatus.class}">${ctrStatus.text}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Impressão</div>
+                    <div class="metric-value">${data.impressao.toLocaleString()}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">Visualizações: ${data.visualizacao.toLocaleString()}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Recursos de Navegação</div>
+                    <div class="metric-value">${data.recursosNavegacao.toFixed(1)}%</div>
+                    ${data.recursosNavegacao >= 50 ? '<div class="status-excelente">Alto alcance orgânico</div>' : ''}
+                </div>
+            `;
+
+            // Gráfico de tráfego
+            const trafficData = [{
+                values: [data.recursosNavegacao, data.videosSugeridos, data.pesquisaYoutube, data.outrosRecursosYoutube],
+                labels: ['Recursos de Navegação', 'Vídeos Sugeridos', 'Pesquisa YouTube', 'Outros Recursos'],
+                type: 'pie',
+                marker: {
+                    colors: ['#ff3366', '#00d9ff', '#00ff88', '#ffaa00']
+                }
+            }];
+
+            const trafficLayout = {
+                title: 'Distribuição de Tráfego',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#ffffff' }
+            };
+
+            Plotly.newPlot('traffic-chart', trafficData, trafficLayout, {responsive: true});
+
+            // Insights
+            const insights = [];
+            if (data.taxaCliques < 2.5) {
+                insights.push('🚨 <strong>PRIORIDADE ALTA:</strong> CTR muito baixo. Seu thumbnail e título NÃO estão atraindo cliques.');
+            } else if (data.taxaCliques >= 5) {
+                insights.push('🎉 <strong>PARABÉNS!</strong> Seu CTR está excelente! Thumbnail e título estão extremamente eficazes.');
+            }
+
+            if (data.recursosNavegacao >= 50) {
+                insights.push(`✅ <strong>ÓTIMO SINAL:</strong> ${data.recursosNavegacao.toFixed(1)}% de Recursos de Navegação significa que o YouTube está recomendando ativamente seu vídeo.`);
+            }
+
+            if (data.videosSugeridos >= 20) {
+                insights.push(`👍 Bom desempenho em vídeos sugeridos (${data.videosSugeridos.toFixed(1)}%). Seu vídeo está aparecendo ao lado de conteúdo relacionado.`);
+            }
+
+            if (data.termosPesquisa) {
+                const termos = data.termosPesquisa.split(',').filter(t => t.trim());
+                insights.push(`🔍 <strong>Termos de pesquisa ativos:</strong> Você está ranqueando para ${termos.length} termos diferentes.`);
+            }
+
+            document.getElementById('descoberta-insights').innerHTML = `
+                <h3>💡 Insights & Ações Recomendadas</h3>
+                <ul>${insights.map(i => `<li>${i}</li>`).join('')}</ul>
+            `;
+        }
+
+        function renderRetentionSection(data, retencaoMedia, retencao30sStatus, retencaoFinalStatus, retencaoMediaStatus) {
+            document.getElementById('retencao-metrics').innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Retenção Média</div>
+                    <div class="metric-value">${retencaoMedia.toFixed(1)}%</div>
+                    <div class="status-${retencaoMediaStatus.class}">${retencaoMediaStatus.text}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">${data.duracaoMedia.toFixed(2)} min de ${data.duracaoVideo.toFixed(1)} min</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Retenção 30 Segundos</div>
+                    <div class="metric-value">${data.porcentagem30s.toFixed(1)}%</div>
+                    <div class="status-${retencao30sStatus.class}">${retencao30sStatus.text}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Retenção Última Minutagem</div>
+                    <div class="metric-value">${data.porcentagemUltima.toFixed(1)}%</div>
+                    <div class="status-${retencaoFinalStatus.class}">${retencaoFinalStatus.text}</div>
+                </div>
+            `;
+
+            // Gráfico de retenção
+            const retentionData = [{
+                x: ['30 segundos', 'Média', 'Final'],
+                y: [data.porcentagem30s, retencaoMedia, data.porcentagemUltima],
+                type: 'bar',
+                marker: {
+                    color: ['#ff3366', '#00d9ff', '#00ff88']
+                }
+            }];
+
+            const retentionLayout = {
+                title: 'Retenção ao Longo do Vídeo',
+                yaxis: { title: 'Retenção (%)' },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#ffffff' },
+                height: 400
+            };
+
+            Plotly.newPlot('retention-chart', retentionData, retentionLayout, {responsive: true});
+
+            // Insights
+            const insights = [];
+            if (data.porcentagem30s < 60) {
+                insights.push(`🚨 <strong>PROBLEMA CRÍTICO NO HOOK:</strong> Apenas ${data.porcentagem30s.toFixed(1)}% ficam nos primeiros 30s. Seus primeiros segundos NÃO estão prendendo a atenção.`);
+            } else if (data.porcentagem30s >= 70) {
+                insights.push(`🔥 <strong>HOOK EXCELENTE!</strong> ${data.porcentagem30s.toFixed(1)}% de retenção nos 30s. Seus primeiros segundos estão prendendo muito bem a audiência.`);
+            }
+
+            if (retencaoMedia >= 40) {
+                insights.push(`✅ <strong>RETENÇÃO EXCELENTE!</strong> ${retencaoMedia.toFixed(1)}% de retenção média. As pessoas estão assistindo a maior parte do vídeo.`);
+            } else if (retencaoMedia < 25) {
+                insights.push('⚠️ <strong>RETENÇÃO MÉDIA MUITO BAIXA:</strong> O vídeo está perdendo pessoas rapidamente.');
+            }
+
+            if (data.porcentagemUltima >= 35) {
+                insights.push(`🎯 Excelente retenção até o final (${data.porcentagemUltima.toFixed(1)}%). As pessoas estão assistindo o vídeo completo!`);
+            }
+
+            document.getElementById('retencao-insights').innerHTML = `
+                <h3>💡 Insights & Ações Recomendadas</h3>
+                <ul>${insights.map(i => `<li>${i}</li>`).join('')}</ul>
+            `;
+        }
+
+        function renderEngagementSection(data, likeToViewRatio, commentToViewRatio, sentimentoComentarios, likeStatus, commentStatus) {
+            const sentimentClass = sentimentoComentarios >= 80 ? 'excelente' : sentimentoComentarios >= 60 ? 'bom' : 'ruim';
+            const sentimentText = sentimentoComentarios >= 80 ? 'Muito Positivo' : sentimentoComentarios >= 60 ? 'Positivo' : 'Misto';
+
+            document.getElementById('engajamento-metrics').innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Like-to-View Ratio</div>
+                    <div class="metric-value">${likeToViewRatio.toFixed(2)}%</div>
+                    <div class="status-${likeStatus.class}">${likeStatus.text}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">${data.gostei} gostei / ${data.naoGostei} não gostei</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Comment-to-View Ratio</div>
+                    <div class="metric-value">${commentToViewRatio.toFixed(3)}%</div>
+                    <div class="status-${commentStatus.class}">${commentStatus.text}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">${data.comentarios} comentários</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Sentimento dos Comentários</div>
+                    <div class="metric-value">${sentimentoComentarios.toFixed(1)}%</div>
+                    <div class="status-${sentimentClass}">${sentimentText}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">${data.comentariosPositivos} positivos / ${data.comentariosNegativos} negativos</div>
+                </div>
+            `;
+
+            // Gráfico de engajamento
+            const engagementData = [{
+                x: ['Likes', 'Comentários', 'Positivos', 'Negativos'],
+                y: [data.gostei, data.comentarios, data.comentariosPositivos, data.comentariosNegativos],
+                type: 'bar',
+                marker: {
+                    color: ['#ff3366', '#00d9ff', '#00ff88', '#ff4444']
+                }
+            }];
+
+            const engagementLayout = {
+                title: 'Métricas de Engajamento',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#ffffff' }
+            };
+
+            Plotly.newPlot('engagement-chart', engagementData, engagementLayout, {responsive: true});
+
+            // Insights
+            const insights = [];
+            if (likeToViewRatio >= 4) {
+                insights.push(`🔥 <strong>LIKE RATIO EXCELENTE!</strong> ${likeToViewRatio.toFixed(2)}% é muito acima da média. Sua audiência está AMANDO o conteúdo!`);
+            } else if (likeToViewRatio < 1) {
+                insights.push('⚠️ <strong>ENGAJAMENTO MUITO BAIXO:</strong> Menos de 1% está curtindo. Adicione CTAs para curtir e entregue mais valor.');
+            }
+
+            if (commentToViewRatio >= 0.1) {
+                insights.push(`💬 <strong>ENGAJAMENTO NOS COMENTÁRIOS EXCELENTE!</strong> ${commentToViewRatio.toFixed(3)}% é muito forte.`);
+            }
+
+            if (data.sugestaoVideos === 'sim') {
+                insights.push('💡 <strong>ATENÇÃO:</strong> Comentários incluem sugestões de novos vídeos. Isso indica engajamento ativo e oportunidades de conteúdo!');
+            }
+
+            if (data.comentariosNegativos > data.comentariosPositivos) {
+                insights.push('🚨 <strong>ALERTA:</strong> Negativos superam positivos. Revise o conteúdo e responda aos feedbacks.');
+            }
+
+            document.getElementById('engajamento-insights').innerHTML = `
+                <h3>💡 Insights & Ações Recomendadas</h3>
+                <ul>${insights.map(i => `<li>${i}</li>`).join('')}</ul>
+            `;
+        }
+
+        function renderConversionSection(data, subsConversionRate, totalVis, percInscritos, percNaoInscritos, subsStatus) {
+            const newViewerClass = data.novosEspectadores >= 60 ? 'excelente' : data.novosEspectadores >= 40 ? 'bom' : 'ruim';
+            const newViewerText = data.novosEspectadores >= 60 ? 'Alto alcance novo' : data.novosEspectadores >= 40 ? 'Alcance balanceado' : 'Audiência fiel';
+
+            document.getElementById('conversao-metrics').innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Taxa de Conversão de Inscritos</div>
+                    <div class="metric-value">${subsConversionRate.toFixed(2)}%</div>
+                    <div class="status-${subsStatus.class}">${subsStatus.text}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">${data.novosInscritos} novos inscritos</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Novos Espectadores</div>
+                    <div class="metric-value">${data.novosEspectadores.toFixed(1)}%</div>
+                    <div class="status-${newViewerClass}">${newViewerText}</div>
+                    <div style="color: #8b92b0; margin-top: 10px;">Assistiram canal pela primeira vez</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Espectadores Casuais (5 meses)</div>
+                    <div class="metric-value">${data.espectadoresCasuais.toFixed(1)}%</div>
+                    ${data.espectadoresCasuais >= 40 ? '<div class="status-excelente">Base engajada</div>' : ''}
+                    <div style="color: #8b92b0; margin-top: 10px;">Assistiram até 5 meses no último ano</div>
+                </div>
+            `;
+
+            // Gráfico de inscritos vs não inscritos
+            if (totalVis > 0) {
+                const subscriberData = [{
+                    values: [data.visualizacoesInscritos, data.visualizacoesNaoInscritos],
+                    labels: ['Inscritos', 'Não Inscritos'],
+                    type: 'pie',
+                    marker: {
+                        colors: ['#00ff88', '#ff3366']
+                    }
+                }];
+
+                const subscriberLayout = {
+                    title: 'Visualizações por Tipo de Espectador',
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    font: { color: '#ffffff' }
+                };
+
+                Plotly.newPlot('subscriber-chart', subscriberData, subscriberLayout, {responsive: true});
+            }
+
+            // Insights
+            const insights = [];
+            if (subsConversionRate >= 1.5) {
+                insights.push(`🚀 <strong>CONVERSÃO EXCELENTE!</strong> ${subsConversionRate.toFixed(2)}% (${data.novosInscritos} novos inscritos) está MUITO acima da média!`);
+            } else if (subsConversionRate < 0.5) {
+                insights.push('⚠️ <strong>CONVERSÃO MUITO BAIXA:</strong> Menos de 0.5% está se inscrevendo. Adicione CTAs claros e mostre o valor do canal.');
+            }
+
+            if (data.novosEspectadores >= 50) {
+                insights.push(`🌟 <strong>ALTO ALCANCE NOVO:</strong> ${data.novosEspectadores.toFixed(1)}% são novos espectadores. Vídeo está alcançando audiência fora da sua base!`);
+            }
+
+            if (data.espectadoresCasuais >= 40) {
+                insights.push(`👥 <strong>BASE CASUAL ENGAJADA:</strong> ${data.espectadoresCasuais.toFixed(1)}% são espectadores que já assistiram seu canal. Você está retendo audiência!`);
+            }
+
+            if (totalVis > 0) {
+                if (percNaoInscritos > 70) {
+                    insights.push(`📢 <strong>ALTO POTENCIAL DE CRESCIMENTO:</strong> ${percNaoInscritos.toFixed(1)}% das visualizações são de não inscritos. Foque em converter essa audiência!`);
+                } else if (percInscritos > 70) {
+                    insights.push(`💪 <strong>BASE FIEL:</strong> ${percInscritos.toFixed(1)}% das visualizações são de inscritos. Sua base está engajada, mas considere expandir alcance.`);
+                }
+            }
+
+            document.getElementById('conversao-insights').innerHTML = `
+                <h3>💡 Insights & Ações Recomendadas</h3>
+                <ul>${insights.map(i => `<li>${i}</li>`).join('')}</ul>
+            `;
+        }
+
+        function renderExecutiveSummary(data, retencaoMedia, likeToViewRatio, subsConversionRate) {
+            // Ações prioritárias
+            const prioridades = [];
+            if (data.porcentagem30s < 60) {
+                prioridades.push(`<strong>#1 HOOK:</strong> Retenção de 30s está em ${data.porcentagem30s.toFixed(1)}%. Reescreva a abertura começando direto com a promessa.`);
+            }
+            if (data.taxaCliques < 2.5) {
+                prioridades.push(`<strong>#1 THUMBNAIL/TÍTULO:</strong> CTR de ${data.taxaCliques.toFixed(2)}% está muito baixo. Teste 3 novos thumbnails radicalmente diferentes.`);
+            }
+            if (data.porcentagemUltima < 20) {
+                prioridades.push(`<strong>FINAL:</strong> Apenas ${data.porcentagemUltima.toFixed(1)}% chegam ao fim. Corte os últimos minutos e encerre quando o valor for entregue.`);
+            }
+            if (subsConversionRate < 0.5) {
+                prioridades.push(`<strong>CONVERSÃO:</strong> Taxa de inscritos muito baixa (${subsConversionRate.toFixed(2)}%). Adicione CTAs claros.`);
+            }
+            if (prioridades.length === 0) {
+                prioridades.push('✅ Seu vídeo está performando bem em todas as métricas principais!');
+            }
+
+            // Pontos fortes
+            const pontosFortes = [];
+            if (data.taxaCliques >= 5) pontosFortes.push(`CTR excelente (${data.taxaCliques.toFixed(2)}%)`);
+            if (data.porcentagem30s >= 70) pontosFortes.push(`Hook excelente (${data.porcentagem30s.toFixed(1)}% aos 30s)`);
+            if (retencaoMedia >= 40) pontosFortes.push(`Retenção média excelente (${retencaoMedia.toFixed(1)}%)`);
+            if (likeToViewRatio >= 4) pontosFortes.push(`Like ratio excelente (${likeToViewRatio.toFixed(2)}%)`);
+            if (subsConversionRate >= 1.5) pontosFortes.push(`Conversão excelente (${subsConversionRate.toFixed(2)}%, ${data.novosInscritos} novos)`);
+            if (data.recursosNavegacao >= 50) pontosFortes.push(`Alto tráfego de Browse (${data.recursosNavegacao.toFixed(1)}%)`);
+            if (pontosFortes.length === 0) {
+                pontosFortes.push('Continue trabalhando nas métricas para melhorar o desempenho!');
+            }
+
+            document.getElementById('priority-actions').innerHTML = prioridades.map(p => `<li style="margin: 10px 0;">${p}</li>`).join('');
+            document.getElementById('strong-points').innerHTML = pontosFortes.map(p => `<li style="margin: 10px 0;">✓ ${p}</li>`).join('');
+        }
+    </script>
+</body>
+</html>
